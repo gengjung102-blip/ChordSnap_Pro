@@ -95,5 +95,3 @@ jobs:
           name: ChordSnap-Pro-v2.0.9-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 ```[cite: 24]
-
-*(หากในโปรเจกต์เดิมมีไฟล์ `.github/workflows/build-apk.yml` อยู่แล้ว ให้กดเข้าไปที่ไฟล์นั้นแล้วคลิกไอคอนรูป **ดินสอ (Edit this file)** ลบโค้ดเก่าออกทั้งหมดแล้ววางโค้ดชุดนี้ทับได้เลยครับ)*
