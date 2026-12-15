@@ -32,6 +32,7 @@ jobs:
 
       - name: Generate App Icons from icon.png
         run: |
+          mkdir -p assets
           if [ ! -f "icon.png" ]; then
             pip install pillow
             python3 - << 'EOF'
@@ -49,7 +50,10 @@ jobs:
           img.save("icon.png", "PNG")
           EOF
           fi
-          npx capacitor-assets generate --iconPath icon.png --android
+          cp icon.png assets/icon-only.png
+          cp icon.png assets/icon-foreground.png
+          cp icon.png assets/icon-background.png
+          npx capacitor-assets generate --android
 
       - name: Inject Custom MainActivity & Share Intent
         run: |
@@ -94,4 +98,3 @@ jobs:
         with:
           name: ChordSnap-Pro-v2.0.9-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
