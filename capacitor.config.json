@@ -1,9 +1,0 @@
-{
-  "appId": "com.chordsnap.pro",
-  "appName": "ChordSnap Pro",
-  "webDir": "www",
-  "backgroundColor": "#090d16",
-  "android": {
-    "backgroundColor": "#090d16"
-  }
-}
