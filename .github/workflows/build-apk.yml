@@ -1,4 +1,4 @@
-name: Build ChordSnap Pro v2.0.10 APK
+name: Build ChordSnap Pro v2.0.11 APK
 
 on:
   push:
@@ -23,9 +23,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Prepare web directory (www)
         run: |
