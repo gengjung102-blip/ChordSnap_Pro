@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Python for App Icon generation
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -35,80 +35,25 @@ jobs:
       - name: Prepare www/index.html
         run: |
           mkdir -p www
-          if [ -f index.html ]; then cp -f index.html www/index.html; fi
+          [ -f index.html ] && cp -f index.html www/index.html || true
 
-      - name: Install Capacitor dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Add Android platform
+      - name: Install & Add Android
         run: |
+          npm install --no-audit --no-fund
           rm -rf android
           npx cap add android
           npx cap sync android
 
-      - name: Generate Android Launcher Icons from icon.png
+      - name: Generate Icons & Dark Theme
         run: |
-          python3 - << 'EOF'
-          import os
-          from PIL import Image, ImageDraw
+          python3 -c "import os; from PIL import Image, ImageDraw; src=Image.open('icon.png').convert('RGBA'); b='android/app/src/main/res'; [ (os.makedirs(b+'/'+f,exist_ok=True), src.resize((s,s),Image.LANCZOS).save(b+'/'+f+'/ic_launcher.png')) for f,s in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)] ]; [ (os.makedirs(b+'/'+f,exist_ok=True), src.resize((s,s),Image.LANCZOS).save(b+'/'+f+'/ic_launcher_foreground.png')) for f,s in [('mipmap-mdpi',108),('mipmap-hdpi',162),('mipmap-xhdpi',216),('mipmap-xxhdpi',324),('mipmap-xxxhdpi',432)] ]; os.makedirs(b+'/mipmap-anydpi-v26',exist_ok=True); x='<?xml version=\"1.0\" encoding=\"utf-8\"?><adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\"><background android:drawable=\"@color/ic_launcher_background\"/><foreground android:drawable=\"@mipmap/ic_launcher_foreground\"/></adaptive-icon>'; open(b+'/mipmap-anydpi-v26/ic_launcher.xml','w').write(x); open(b+'/mipmap-anydpi-v26/ic_launcher_round.xml','w').write(x); os.makedirs(b+'/values',exist_ok=True); open(b+'/values/ic_launcher_background.xml','w').write('<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><color name=\"ic_launcher_background\">#F5A623</color></resources>')"
 
-          src = Image.open('icon.png').convert('RGBA')
-          sizes = {'mipmap-mdpi': 48, 'mipmap-hdpi': 72, 'mipmap-xhdpi': 96, 'mipmap-xxhdpi': 144, 'mipmap-xxxhdpi': 192}
-          fg_sizes = {'mipmap-mdpi': 108, 'mipmap-hdpi': 162, 'mipmap-xhdpi': 216, 'mipmap-xxhdpi': 324, 'mipmap-xxxhdpi': 432}
-
-          base = 'android/app/src/main/res'
-          for folder, sz in sizes.items():
-              out_dir = os.path.join(base, folder)
-              os.makedirs(out_dir, exist_ok=True)
-              icon = src.resize((sz, sz), Image.LANCZOS)
-              icon.save(os.path.join(out_dir, 'ic_launcher.png'), 'PNG')
-
-              mask = Image.new('L', (sz, sz), 0)
-              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
-              round_icon = Image.new('RGBA', (sz, sz), (0, 0, 0, 0))
-              round_icon.paste(icon, (0, 0), mask)
-              round_icon.save(os.path.join(out_dir, 'ic_launcher_round.png'), 'PNG')
-
-          for folder, sz in fg_sizes.items():
-              out_dir = os.path.join(base, folder)
-              os.makedirs(out_dir, exist_ok=True)
-              src.resize((sz, sz), Image.LANCZOS).save(os.path.join(out_dir, 'ic_launcher_foreground.png'), 'PNG')
-
-          # Force Adaptive Icon XMLs (Android 8-15 / Xiaomi HyperOS / Redmi)
-          anydpi_dir = os.path.join(base, 'mipmap-anydpi-v26')
-          os.makedirs(anydpi_dir, exist_ok=True)
-          adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@color/ic_launcher_background"/>
-            <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          '''
-          with open(os.path.join(anydpi_dir, 'ic_launcher.xml'), 'w', encoding='utf-8') as f:
-              f.write(adaptive_xml)
-          with open(os.path.join(anydpi_dir, 'ic_launcher_round.xml'), 'w', encoding='utf-8') as f:
-              f.write(adaptive_xml)
-
-          colors_xml = os.path.join(base, 'values', 'ic_launcher_background.xml')
-          os.makedirs(os.path.dirname(colors_xml), exist_ok=True)
-          with open(colors_xml, 'w', encoding='utf-8') as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#F5A623</color>\n</resources>\n')
-
-          styles_path = os.path.join(base, 'values', 'styles.xml')
-          if os.path.exists(styles_path):
-              with open(styles_path, 'r', encoding='utf-8') as f:
-                  s = f.read()
-              if 'android:windowBackground' not in s:
-                  s = s.replace('</style>', '    <item name="android:windowBackground">#090d16</item>\n    </style>', 1)
-              with open(styles_path, 'w', encoding='utf-8') as f:
-                  f.write(s)
-          EOF
-
-      - name: Apply full-screen & CORS-free MainActivity.java
+      - name: Copy MainActivity.java
         run: |
           mkdir -p android/app/src/main/java/com/chordsnap/pro
           cp -f MainActivity.java android/app/src/main/java/com/chordsnap/pro/MainActivity.java
 
-      - name: Sync Capacitor & Build Debug APK
+      - name: Build Debug APK
         run: |
           npx cap sync android
           cd android
