@@ -4314,8 +4314,16 @@
       if (window.ChordSnapNative && typeof window.ChordSnapNative.saveJsonToDownloads === 'function') {
         window.ChordSnapNative.saveJsonToDownloads(jsonText, filename);
         if (exportNote) {
-          exportNote.textContent = `✅ กำลังบันทึกลงโฟลเดอร์ Downloads/${filename} (${songs.length} เพลง, ${setlists.length} คิว)`;
+          exportNote.textContent = `⏳ กำลังบันทึกลงโฟลเดอร์ Downloads/${filename} (${songs.length} เพลง, ${setlists.length} คิว)`;
         }
+        return;
+      }
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+        if (exportNote) {
+          exportNote.style.color = '#fca5a5';
+          exportNote.textContent = '⚠️ APK นี้ยังไม่มีตัวบันทึกไฟล์ .json รุ่นใหม่ กรุณาอัปเดต MainActivity.java แล้ว build APK ใหม่';
+        }
+        showToast('กรุณาติดตั้ง APK รุ่นล่าสุดเพื่อบันทึก .json ลงเครื่อง');
         return;
       }
 

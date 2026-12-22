@@ -17,10 +17,13 @@ import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -35,6 +38,9 @@ public class MainActivity extends BridgeActivity {
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView == null) return;
         webView.setBackgroundColor(Color.parseColor("#090d16"));
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
 
         webView.addJavascriptInterface(new ChordSnapNativeBridge(webView), "ChordSnapNative");
 
@@ -162,6 +168,66 @@ public class MainActivity extends BridgeActivity {
                     String js = "window.ChordSnapNativeBridge && window.ChordSnapNativeBridge.onSaveResult(false,"
                             + JSONObject.quote(msg) + ");";
                     webView.post(() -> webView.evaluateJavascript(js, null));
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void saveJsonToDownloads(String jsonText, String filename) {
+            new Thread(() -> {
+                try {
+                    String cleanName = (filename == null || filename.trim().isEmpty())
+                            ? "ChordSnapPro_Backup_" + System.currentTimeMillis() + ".json"
+                            : filename.trim();
+                    if (!cleanName.endsWith(".json")) cleanName += ".json";
+                    byte[] bytes = (jsonText == null ? "{}" : jsonText).getBytes(StandardCharsets.UTF_8);
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, cleanName);
+                        values.put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream");
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (uri == null) throw new Exception("MediaStore Downloads insert failed");
+                        try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                            os.write(bytes);
+                        }
+                    } else {
+                        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        if (!dir.exists()) dir.mkdirs();
+                        File outFile = new File(dir, cleanName);
+                        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                            fos.write(bytes);
+                        }
+                    }
+
+                    String msg = "💾 บันทึกไฟล์สำรองลง Downloads/" + cleanName + " แล้ว!";
+                    String js = "window.ChordSnapNativeBridge && window.ChordSnapNativeBridge.onSaveResult(true,"
+                            + JSONObject.quote(msg) + ");";
+                    webView.post(() -> webView.evaluateJavascript(js, null));
+                } catch (Exception e) {
+                    try {
+                        String cleanName = (filename == null || filename.trim().isEmpty())
+                                ? "ChordSnapPro_Backup_" + System.currentTimeMillis() + ".json"
+                                : filename.trim();
+                        if (!cleanName.endsWith(".json")) cleanName += ".json";
+                        byte[] bytes = (jsonText == null ? "{}" : jsonText).getBytes(StandardCharsets.UTF_8);
+                        File fallbackDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                        if (fallbackDir != null && !fallbackDir.exists()) fallbackDir.mkdirs();
+                        File outFile = new File(fallbackDir, cleanName);
+                        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                            fos.write(bytes);
+                        }
+                        String msg = "💾 บันทึกไฟล์แล้ว: " + outFile.getAbsolutePath();
+                        String js = "window.ChordSnapNativeBridge && window.ChordSnapNativeBridge.onSaveResult(true,"
+                                + JSONObject.quote(msg) + ");";
+                        webView.post(() -> webView.evaluateJavascript(js, null));
+                    } catch (Exception e2) {
+                        String msg = "บันทึกไฟล์ .json ไม่สำเร็จ: " + e.getMessage();
+                        String js = "window.ChordSnapNativeBridge && window.ChordSnapNativeBridge.onSaveResult(false,"
+                                + JSONObject.quote(msg) + ");";
+                        webView.post(() -> webView.evaluateJavascript(js, null));
+                    }
                 }
             }).start();
         }
