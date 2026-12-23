@@ -1,5 +1,6 @@
 package com.chordsnap.pro;
 
+import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.graphics.Color;
 import android.net.Uri;
@@ -8,6 +9,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
@@ -27,6 +29,10 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends BridgeActivity {
+    private WebView appWebView;
+    private long lastBackHandledAt = 0L;
+    private AlertDialog fallbackExitDialog;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,6 +44,8 @@ public class MainActivity extends BridgeActivity {
 
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView == null) return;
+        this.appWebView = webView;
+
         webView.setBackgroundColor(Color.parseColor("#090d16"));
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -70,15 +78,70 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                webView.evaluateJavascript(
-                        "(function(){return typeof window.ChordSnapHandleBack==='function'?window.ChordSnapHandleBack():false;})()",
-                        result -> {
-                            if (!"true".equals(result)) {
-                                finish();
-                            }
-                        }
-                );
+                dispatchBackToWeb();
             }
+        });
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null
+                && event.getKeyCode() == KeyEvent.KEYCODE_BACK
+                && event.getAction() == KeyEvent.ACTION_UP
+                && !event.isCanceled()) {
+            dispatchBackToWeb();
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void dispatchBackToWeb() {
+        long now = System.currentTimeMillis();
+        if (now - lastBackHandledAt < 250L) return;
+        lastBackHandledAt = now;
+
+        WebView webView = appWebView != null
+                ? appWebView
+                : (getBridge() != null ? getBridge().getWebView() : null);
+        if (webView == null) {
+            showFallbackExitDialog();
+            return;
+        }
+
+        String js = "(function(){"
+                + "try{"
+                + "if(typeof window.ChordSnapHandleBack==='function'){"
+                + "return window.ChordSnapHandleBack() ? 'HANDLED' : 'NOT_HANDLED';"
+                + "}"
+                + "return 'NO_HANDLER';"
+                + "}catch(e){return 'ERROR';}"
+                + "})();";
+
+        webView.post(() -> webView.evaluateJavascript(js, result -> {
+            if (result != null && result.contains("HANDLED")) {
+                return;
+            }
+            // If index.html is older/missing ChordSnapHandleBack or threw an error,
+            // never exit silently — show a confirmation dialog instead.
+            showFallbackExitDialog();
+        }));
+    }
+
+    private void showFallbackExitDialog() {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (fallbackExitDialog != null && fallbackExitDialog.isShowing()) {
+                fallbackExitDialog.dismiss();
+                return;
+            }
+            fallbackExitDialog = new AlertDialog.Builder(this)
+                    .setTitle("ออกจาก ChordSnap Pro?")
+                    .setMessage("ข้อมูลคอร์ดเพลงและคิวเล่นสดถูกบันทึกไว้ในเครื่องเรียบร้อยแล้ว")
+                    .setNegativeButton("อยู่ต่อ", (dialog, which) -> dialog.dismiss())
+                    .setPositiveButton("ออกจากแอป", (dialog, which) -> finish())
+                    .setCancelable(true)
+                    .create();
+            fallbackExitDialog.show();
         });
     }
 
