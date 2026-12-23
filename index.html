@@ -2,11 +2,14 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ChordSnap Pro v2.0.10 — คลังคอร์ด & คิวเล่นสดออฟไลน์</title>
+  <meta name="apple-mobile-web-app-title" content="ChordSnap Pro" />
+  <meta name="format-detection" content="telephone=no" />
+<title>ChordSnap Pro v2.1.9 — คลังคอร์ด & คิวเล่นสดออฟไลน์</title>
   <style>
     :root {
       --bg-base: #090d16;
@@ -72,7 +75,7 @@
     }
 
     .splash-app-name {
-      font-size: 24px;
+      font-size: 24px !important;
       font-weight: 800;
       color: #f8fafc;
       letter-spacing: 0.2px;
@@ -203,11 +206,13 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
       background-color: var(--bg-base);
       color: var(--text-main);
       font-family: var(--font-sans);
       overflow-x: hidden;
+      max-width: 100vw;
       overscroll-behavior: none;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -225,6 +230,22 @@
     button, input, select, textarea {
       font-family: inherit;
       color: inherit;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 1024px) {
+      input[type="text"],
+      input[type="number"],
+      input[type="search"],
+      input[type="tel"],
+      textarea {
+        font-size: 16px !important;
+      }
     }
 
     button {
@@ -658,13 +679,13 @@
 
     @media (min-width: 600px) {
       .song-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 1040px) {
       .song-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -960,7 +981,7 @@
 
     .preview-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -2268,6 +2289,53 @@
       align-items: center;
       gap: 5px;
     }
+
+    /* ==================== iPAD WIDTH CONTAINMENT FIX (v2.1.2) ==================== */
+    .app-shell,
+    .content-wrapper,
+    .main-area,
+    .view-section,
+    .top-header-bar,
+    .filter-panel,
+    .song-grid,
+    .song-card {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .top-header-bar {
+      width: 100%;
+      flex-wrap: wrap;
+      overflow: hidden;
+    }
+
+    .song-card .song-actions {
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .song-card .song-actions button {
+      min-width: 0;
+    }
+
+    /* Compact header on mobile/iPad portrait so all buttons never clip */
+    @media (max-width: 819px) {
+      .top-header-bar {
+        padding: 8px 10px !important;
+        gap: 6px !important;
+      }
+      .top-header-bar .btn-batch,
+      .top-header-bar .btn-primary {
+        padding: 8px 11px !important;
+        font-size: 13px !important;
+        min-height: 40px !important;
+      }
+      .top-header-bar .btn-web-icon {
+        width: 40px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2605,7 +2673,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:800; font-size:14.5px; color:#d1fae5;">ส่งออกไฟล์สำรอง (.json)</div>
             <div style="font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35;">
-              รวมเพลง รูปแผ่นคอร์ด และคิวเล่นสดทั้งหมดเก็บลงโฟลเดอร์ Downloads
+              รวมเพลง รูปแผ่นคอร์ด และคิวเล่นสดทั้งหมดเก็บลงเครื่อง (.json)
             </div>
           </div>
         </div>
@@ -3137,7 +3205,7 @@
   }
 
   function updateStorageStatusIndicator() {
-    const isContentProtocol = window.location.protocol === 'content:';
+    const isContentProtocol = window.location.protocol === 'content:' || window.location.protocol === 'data:';
     if (useMemoryFallback || isContentProtocol) {
       document.getElementById('protocolBanner').classList.add('visible');
       document.getElementById('sidebarStatusDot').classList.add('warn');
@@ -3572,6 +3640,7 @@
 
   function closeModal(id) {
     if (id === 'backupModal' && isImportingNow) return;
+    if (id === 'p2pTransferModal') destroyP2PConnection();
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   }
@@ -3670,27 +3739,23 @@
           resolve('');
           return;
         }
-        // Preserve original file byte-for-byte when already crisp and <= 4 MB (zero JPEG blur on chord text!)
-        const isPng = (file && file.type === 'image/png') || /^data:image\/png/i.test(rawDataUrl);
-        const isWebp = (file && file.type === 'image/webp') || /^data:image\/webp/i.test(rawDataUrl);
-        if (file && file.size && file.size <= 4 * 1024 * 1024 && (isPng || isWebp || file.type === 'image/jpeg')) {
+        // Keep original file 100% lossless (no re-compression) when <= 3.5 MB for razor-sharp chord text
+        const isStandardWebImg = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(rawDataUrl);
+        if (isStandardWebImg && file && file.size <= 3.5 * 1024 * 1024) {
           resolve(rawDataUrl);
           return;
         }
         const img = new Image();
         img.onload = () => {
           try {
-            const maxDim = 4096;
+            const maxDim = 2560;
             let w = img.width || 1000;
             let h = img.height || 1000;
-            // If image already fits within 4096px, keep original lossless data URL untouched
-            if (w <= maxDim && h <= maxDim) {
-              resolve(rawDataUrl);
-              return;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
             }
-            const scale = Math.min(maxDim / w, maxDim / h);
-            w = Math.max(1, Math.round(w * scale));
-            h = Math.max(1, Math.round(h * scale));
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
@@ -3702,10 +3767,12 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, w, h);
-            const outMime = isPng ? 'image/png' : 'image/jpeg';
-            const outData = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.97);
-            if (outData && outData.startsWith('data:image/') && outData.length > 64) {
-              resolve(outData);
+            const isPng = file && /image\/png/i.test(file.type || '');
+            const output = isPng
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL('image/jpeg', 0.95);
+            if (output && output.startsWith('data:image/') && output.length > 64) {
+              resolve(output);
             } else {
               resolve(rawDataUrl);
             }
@@ -4211,12 +4278,65 @@
     metroTimer = setInterval(pulse, intervalMs);
   }
 
+  // ==================== SAFARI FULLSCREEN MODE (NO STANDALONE KEYBOARD BUG) ====================
+  function isAppFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenBtnState() {
+    const btn = document.getElementById('headerFullscreenBtn');
+    if (!btn) return;
+    const active = isAppFullscreen();
+    btn.classList.toggle('is-fs', active);
+    btn.title = active ? 'ออกจากโหมดเต็มจอ' : 'เปิดเต็มจอ (ซ่อนแถบ Safari)';
+    btn.innerHTML = active
+      ? '<svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg>'
+      : '<svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+  }
+
+  async function enterAppFullscreenSilent() {
+    if (isAppFullscreen()) return;
+    const el = document.documentElement;
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  async function toggleAppFullscreen() {
+    try {
+      if (isAppFullscreen()) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else {
+          showToast('แตะไอคอนด้านซ้ายของช่อง URL → ซ่อนแถบเครื่องมือ');
+        }
+      }
+    } catch (_) {
+      showToast('แตะไอคอนด้านซ้ายของช่อง URL → ซ่อนแถบเครื่องมือ');
+    }
+    setTimeout(updateFullscreenBtnState, 120);
+  }
+
+  document.addEventListener('fullscreenchange', updateFullscreenBtnState);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenBtnState);
+
   function openStageWithQueue(queueIds, startIdx, setlistTitle) {
     stageQueue = queueIds;
     stageIndex = Math.max(0, Math.min(startIdx, queueIds.length - 1));
     stageSetlistName = setlistTitle || (queueIds.length > 1 ? 'คิวเล่นสด' : 'เล่นเดี่ยว');
     closeStageQueueDrawer();
     document.getElementById('stageOverlay').classList.add('open');
+    enterAppFullscreenSilent();
     if (hudHidden) toggleStageHud(false);
     requestStageWakeLock();
     loadStageSong(stageQueue[stageIndex]);
@@ -5615,33 +5735,7 @@
   const QRCODE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   const JSQR_CDN = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
   const P2P_PREFIX = 'chordsnap-pro-v2-';
-  const P2P_CHUNK_SIZE = 16384;
-  const P2P_PEER_CONFIG = {
-    debug: 0,
-    config: {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' },
-        {
-          urls: 'turn:openrelay.metered.ca:80',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turns:openrelay.metered.ca:443?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
-      ],
-      iceCandidatePoolSize: 6
-    }
-  };
+  const P2P_CHUNK_SIZE = 12000;
 
   const p2pLoadedScripts = {};
   let p2pMode = 'songs'; // 'songs' | 'setlists'
@@ -5888,7 +5982,7 @@
     }
 
     const peerId = `${P2P_PREFIX}${code}`;
-    p2pPeer = new Peer(peerId, P2P_PEER_CONFIG);
+    p2pPeer = new Peer(peerId, { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' },{ urls: 'stun:stun1.l.google.com:19302' },{ urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },{ urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },{ urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } });
 
     p2pPeer.on('open', () => {
       document.getElementById('p2pSendStatusText').textContent =
@@ -5899,26 +5993,48 @@
       p2pConn = conn;
       document.getElementById('p2pSendStatusText').textContent = 'เครื่องรับเชื่อมต่อแล้ว กำลังส่งข้อมูล...';
 
+      const waitBackpressure = async () => {
+        let guard = 0;
+        while (conn.dataChannel && conn.dataChannel.bufferedAmount > 65536 && guard < 120) {
+          await new Promise((r) => setTimeout(r, 30));
+          guard++;
+        }
+      };
+
+      const sendChunkIndices = async (indices) => {
+        for (let k = 0; k < indices.length; k++) {
+          const i = indices[k];
+          await waitBackpressure();
+          const chunk = serialized.slice(i * P2P_CHUNK_SIZE, (i + 1) * P2P_CHUNK_SIZE);
+          conn.send({ t: 'chunk', idx: i, data: chunk });
+          const pct = Math.round(((k + 1) / Math.max(1, indices.length)) * 100);
+          document.getElementById('p2pSendProgressFill').style.width = `${pct}%`;
+          document.getElementById('p2pSendStatusText').textContent = `กำลังส่งข้อมูล... ${pct}% (${k + 1}/${indices.length})`;
+          await new Promise((r) => setTimeout(r, 25));
+        }
+        await waitBackpressure();
+        conn.send({ t: 'done' });
+      };
+
+      conn.on('data', async (msg) => {
+        if (msg && msg.t === 'need_chunks' && Array.isArray(msg.missing) && msg.missing.length > 0) {
+          document.getElementById('p2pSendStatusText').textContent = `ส่งส่วนที่ขาดซ้ำ ${msg.missing.length} ส่วน...`;
+          try { await sendChunkIndices(msg.missing); } catch (_) {}
+        } else if (msg && msg.t === 'ack') {
+          document.getElementById('p2pSendStatusText').textContent =
+            `✅ ส่งสำเร็จครบ ${payload.songs.length} เพลง, ${payload.playlists.length} คิว!`;
+          showToast('เครื่องรับบันทึกคอร์ดเรียบร้อยแล้ว!');
+        }
+      });
+
       conn.on('open', async () => {
         try {
           conn.send({ t: 'meta', totalChunks, songCount: payload.songs.length, setlistCount: payload.playlists.length });
-          for (let i = 0; i < totalChunks; i++) {
-            // Backpressure guard for iPad Safari WebKit DataChannel
-            const dc = conn.dataChannel;
-            if (dc && typeof dc.bufferedAmount === 'number' && dc.bufferedAmount > 512000) {
-              await new Promise((r) => setTimeout(r, 40));
-            }
-            const chunk = serialized.slice(i * P2P_CHUNK_SIZE, (i + 1) * P2P_CHUNK_SIZE);
-            conn.send({ t: 'chunk', idx: i, data: chunk });
-            const pct = Math.round(((i + 1) / totalChunks) * 100);
-            document.getElementById('p2pSendProgressFill').style.width = `${pct}%`;
-            document.getElementById('p2pSendStatusText').textContent = `กำลังส่งข้อมูล... ${pct}%`;
-            if (i % 3 === 0) await new Promise((r) => setTimeout(r, 10));
-          }
-          conn.send({ t: 'done' });
+          await new Promise((r) => setTimeout(r, 60));
+          const allIndices = Array.from({ length: totalChunks }, (_, idx) => idx);
+          await sendChunkIndices(allIndices);
           document.getElementById('p2pSendStatusText').textContent =
-            `✅ ส่งสำเร็จครบ ${payload.songs.length} เพลง, ${payload.playlists.length} คิว!`;
-          showToast('ส่งคอร์ดให้เครื่องรับเรียบร้อยแล้ว!');
+            `✅ ส่งครบแล้ว (${payload.songs.length} เพลง) กำลังรอเครื่องรับยืนยัน...`;
         } catch (err) {
           document.getElementById('p2pSendStatusText').textContent = 'เกิดข้อผิดพลาดระหว่างส่งข้อมูล';
         }
@@ -6035,83 +6151,125 @@
       return;
     }
 
-    p2pPeer = new Peer(undefined, P2P_PEER_CONFIG);
+    p2pPeer = new Peer(undefined, { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' },{ urls: 'stun:stun1.l.google.com:19302' },{ urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },{ urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },{ urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } });
     let chunks = [];
     let totalChunks = 0;
     let receivedCount = 0;
-    let gotAnyData = false;
+    let doneReceived = false;
+    let finalizing = false;
+    let missingRetrySent = false;
+    let doneTimeoutId = null;
 
-    const connectTimer = setTimeout(() => {
-      if (!gotAnyData && p2pPeer) {
-        updateP2PRecvProgress(
-          100,
-          'เชื่อมต่อช้าเกินไป แนะนำให้ต่อ Wi-Fi/Hotspot เดียวกันแล้วลองใหม่ครับ',
-          true,
-          true
-        );
+    const getMissingIndices = () => {
+      const miss = [];
+      for (let i = 0; i < totalChunks; i++) {
+        if (chunks[i] === undefined) miss.push(i);
+      }
+      return miss;
+    };
+
+    const tryFinalize = async () => {
+      if (finalizing || !doneReceived) return;
+      if (totalChunks > 0 && receivedCount < totalChunks) return;
+      finalizing = true;
+      if (doneTimeoutId) { clearTimeout(doneTimeoutId); doneTimeoutId = null; }
+      try {
+        updateP2PRecvProgress(95, 'กำลังตรวจสอบเพลงซ้ำและบันทึกเข้าคลัง...', false, false);
+        const fullJson = chunks.join('');
+        let payload;
+        try {
+          payload = JSON.parse(fullJson);
+        } catch (parseErr) {
+          const sample = (parseErr && parseErr.message) ? parseErr.message : 'invalid JSON';
+          updateP2PRecvProgress(100, `แปลงข้อมูลไม่สำเร็จ (${sample}) — ${fullJson.length.toLocaleString()} bytes`, true, true);
+          destroyP2PConnection();
+          return;
+        }
+        await importP2PPayloadWithDupCheck(payload);
+        try { if (p2pConn) p2pConn.send({ t: 'ack' }); } catch (_) {}
+        updateP2PRecvProgress(100, 'รับข้อมูลเสร็จสมบูรณ์ 100%', true, false);
+        destroyP2PConnection();
+      } catch (err) {
+        const detail = (err && (err.name || err.message)) ? `${err.name || ''}: ${err.message || ''}`.trim() : 'unknown error';
+        updateP2PRecvProgress(100, `บันทึกไม่สำเร็จ (${detail})`, true, true);
         destroyP2PConnection();
       }
-    }, 18000);
+    };
+
+    const scheduleMissingCheck = () => {
+      if (doneTimeoutId) clearTimeout(doneTimeoutId);
+      doneTimeoutId = setTimeout(() => {
+        if (finalizing) return;
+        const missing = getMissingIndices();
+        if (missing.length === 0) {
+          tryFinalize();
+          return;
+        }
+        if (!missingRetrySent && p2pConn) {
+          missingRetrySent = true;
+          updateP2PRecvProgress(88, `กำลังขอส่งส่วนที่ขาดซ้ำ (${missing.length}/${totalChunks})...`, false, false);
+          try { p2pConn.send({ t: 'need_chunks', missing }); } catch (_) {}
+          doneTimeoutId = setTimeout(() => {
+            if (finalizing) return;
+            const stillMiss = getMissingIndices();
+            if (stillMiss.length === 0) {
+              tryFinalize();
+            } else {
+              updateP2PRecvProgress(100, `ข้อมูลมาไม่ครบ (ขาด ${stillMiss.length}/${totalChunks} ส่วน) ลองส่งทีละน้อยลง`, true, true);
+              destroyP2PConnection();
+            }
+          }, 8000);
+        } else {
+          updateP2PRecvProgress(100, `ข้อมูลมาไม่ครบ (ขาด ${missing.length}/${totalChunks} ส่วน) ลองส่งทีละน้อยลง`, true, true);
+          destroyP2PConnection();
+        }
+      }, 1800);
+    };
 
     p2pPeer.on('open', () => {
       updateP2PRecvProgress(15, `กำลังเชื่อมต่อไปยังรหัส ${digits}...`, false, false);
-      p2pConn = p2pPeer.connect(`${P2P_PREFIX}${digits}`, {
-        reliable: true,
-        serialization: 'json'
-      });
-
-      p2pConn.on('open', () => {
-        updateP2PRecvProgress(18, 'เชื่อมต่อสำเร็จ กำลังรอเริ่มส่งข้อมูล...', false, false);
-      });
+      p2pConn = p2pPeer.connect(`${P2P_PREFIX}${digits}`, { reliable: true, serialization: 'json' });
 
       p2pConn.on('data', async (msg) => {
         if (!msg || typeof msg !== 'object') return;
-        gotAnyData = true;
-        clearTimeout(connectTimer);
         if (msg.t === 'meta') {
           totalChunks = msg.totalChunks || 1;
           chunks = new Array(totalChunks);
           receivedCount = 0;
           updateP2PRecvProgress(20, `กำลังรับ ${msg.songCount} เพลง...`, false, false);
         } else if (msg.t === 'chunk') {
-          chunks[msg.idx] = msg.data;
-          receivedCount++;
+          let part = msg.data;
+          if (part && typeof part !== 'string') {
+            try { part = new TextDecoder('utf-8').decode(part); } catch (_) { part = String(part); }
+          }
+          if (typeof msg.idx === 'number' && msg.idx >= 0) {
+            if (chunks[msg.idx] === undefined) receivedCount++;
+            chunks[msg.idx] = String(part || '');
+          }
           const pct = 20 + (receivedCount / Math.max(1, totalChunks)) * 70;
           updateP2PRecvProgress(pct, `กำลังดาวน์โหลดข้อมูล (${receivedCount}/${totalChunks})...`, false, false);
+          if (doneReceived) {
+            if (receivedCount >= totalChunks) tryFinalize();
+            else scheduleMissingCheck();
+          }
         } else if (msg.t === 'done') {
-          try {
-            updateP2PRecvProgress(95, 'กำลังตรวจสอบเพลงซ้ำและบันทึกเข้าคลัง...', false, false);
-            const fullJson = chunks.join('');
-            const payload = JSON.parse(fullJson);
-            await importP2PPayloadWithDupCheck(payload);
-            updateP2PRecvProgress(100, 'รับข้อมูลเสร็จสมบูรณ์ 100%', true, false);
-            destroyP2PConnection();
-          } catch (err) {
-            updateP2PRecvProgress(100, 'ข้อมูลที่รับเสียหาย กรุณาลองส่งใหม่อีกครั้ง', true, true);
+          doneReceived = true;
+          if (totalChunks > 0 && receivedCount < totalChunks) {
+            scheduleMissingCheck();
+          } else {
+            await tryFinalize();
           }
         }
       });
 
       p2pConn.on('error', (err) => {
-        clearTimeout(connectTimer);
-        const detail = (err && err.type) ? ` (${err.type})` : '';
-        updateP2PRecvProgress(100, `การเชื่อมต่อหลุด${detail} — ลองต่อ Wi-Fi/Hotspot เดียวกัน`, true, true);
-      });
-
-      p2pConn.on('close', () => {
-        clearTimeout(connectTimer);
-        if (!gotAnyData) {
-          updateP2PRecvProgress(100, 'ไม่สามารถเจาะเครือข่ายได้ แนะนำให้ต่อ Wi-Fi/Hotspot เดียวกัน', true, true);
-        }
+        const reason = (err && (err.type || err.message)) ? ` (${err.type || err.message})` : '';
+        updateP2PRecvProgress(100, `การเชื่อมต่อหลุด${reason} — ลองต่อ Wi-Fi วงเดียวกันแล้วส่งใหม่`, true, true);
       });
     });
 
-    p2pPeer.on('error', (err) => {
-      clearTimeout(connectTimer);
-      const msg = (err && err.type === 'peer-unavailable')
-        ? 'ไม่พบห้องรหัสนี้ หรืออีกเครื่องปิดหน้าส่งไปแล้ว'
-        : 'เชื่อมต่อเซิร์ฟเวอร์กลางไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
-      updateP2PRecvProgress(100, msg, true, true);
+    p2pPeer.on('error', () => {
+      updateP2PRecvProgress(100, 'ไม่พบห้องรหัสนี้ หรืออีกเครื่องปิดหน้าส่งไปแล้ว', true, true);
     });
   }
 
@@ -6160,7 +6318,7 @@
               const vh = video.videoHeight || 320;
               p2pScanCanvas.width = vw;
               p2pScanCanvas.height = vh;
-              const ctx = p2pScanCanvas.getContext('2d');
+              const ctx = p2pScanCanvas.getContext('2d', { willReadFrequently: true });
               ctx.drawImage(video, 0, 0, vw, vh);
               const imgData = ctx.getImageData(0, 0, vw, vh);
               const qr = jsQR(imgData.data, vw, vh);
@@ -6528,6 +6686,8 @@
       }
     } else if (action === 'exit-stage') {
       exitStageMode();
+    } else if (action === 'toggle-app-fullscreen') {
+      await toggleAppFullscreen();
     } else if (action === 'toggle-stage-hud') {
       toggleStageHud();
     } else if (action === 'toggle-stage-note') {
