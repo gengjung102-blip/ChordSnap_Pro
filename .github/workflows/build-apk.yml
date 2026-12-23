@@ -16,52 +16,167 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
+          distribution: 'temurin'
+          java-version: '21'
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: Install Python Pillow for adaptive icons
+        run: python3 -m pip install --quiet pillow
 
-      - name: Install Pillow
-        run: pip install pillow
-
-      - name: Prepare www/index.html
+      - name: Ensure Capacitor config and web folder
         run: |
           mkdir -p www
-          [ -f index.html ] && cp -f index.html www/index.html || true
+          cp -f index.html www/index.html
+          if [ ! -f package.json ]; then
+            cat > package.json << 'EOF'
+          {
+            "name": "chordsnap-pro",
+            "version": "2.1.12",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/cli": "^6.0.0"
+            }
+          }
+          EOF
+          fi
+          if [ ! -f capacitor.config.json ]; then
+            cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.chordsnap.pro",
+            "appName": "ChordSnap Pro",
+            "webDir": "www",
+            "android": {
+              "backgroundColor": "#090d16"
+            }
+          }
+          EOF
+          fi
 
-      - name: Install & Add Android
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Add or sync Android platform
         run: |
-          npm install --no-audit --no-fund
-          rm -rf android
-          npx cap add android
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
           npx cap sync android
 
-      - name: Generate Icons & Dark Theme
+      - name: Copy custom MainActivity.java into Android project
         run: |
-          python3 -c "import os; from PIL import Image, ImageDraw; src=Image.open('icon.png').convert('RGBA'); b='android/app/src/main/res'; [ (os.makedirs(b+'/'+f,exist_ok=True), src.resize((s,s),Image.LANCZOS).save(b+'/'+f+'/ic_launcher.png')) for f,s in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)] ]; [ (os.makedirs(b+'/'+f,exist_ok=True), src.resize((s,s),Image.LANCZOS).save(b+'/'+f+'/ic_launcher_foreground.png')) for f,s in [('mipmap-mdpi',108),('mipmap-hdpi',162),('mipmap-xhdpi',216),('mipmap-xxhdpi',324),('mipmap-xxxhdpi',432)] ]; os.makedirs(b+'/mipmap-anydpi-v26',exist_ok=True); x='<?xml version=\"1.0\" encoding=\"utf-8\"?><adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\"><background android:drawable=\"@color/ic_launcher_background\"/><foreground android:drawable=\"@mipmap/ic_launcher_foreground\"/></adaptive-icon>'; open(b+'/mipmap-anydpi-v26/ic_launcher.xml','w').write(x); open(b+'/mipmap-anydpi-v26/ic_launcher_round.xml','w').write(x); os.makedirs(b+'/values',exist_ok=True); open(b+'/values/ic_launcher_background.xml','w').write('<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><color name=\"ic_launcher_background\">#F5A623</color></resources>')"
+          DEST="android/app/src/main/java/com/chordsnap/pro/MainActivity.java"
+          mkdir -p "$(dirname "$DEST")"
+          cp -f MainActivity.java "$DEST"
+          echo "=== Verified MainActivity.java ==="
+          grep -n "ChordSnapHandleBack\|exitApp\|OnBackPressedCallback\|OnBackInvokedCallback" "$DEST"
 
-      - name: Copy MainActivity.java
+      - name: Force copy latest index.html into Android assets
         run: |
-          mkdir -p android/app/src/main/java/com/chordsnap/pro
-          cp -f MainActivity.java android/app/src/main/java/com/chordsnap/pro/MainActivity.java
+          DEST="android/app/src/main/assets/public/index.html"
+          mkdir -p "$(dirname "$DEST")"
+          cp -f index.html "$DEST"
+          echo "=== Verified index.html ==="
+          grep -n "ChordSnap Pro v\|ChordSnapHandleBack\|exitConfirmModal" "$DEST" | head -n 10
+
+      - name: Patch AndroidManifest.xml (disable Predictive Back exit override)
+        run: |
+          python3 - << 'EOF'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          if "android:enableOnBackInvokedCallback=" in xml:
+              xml = re.sub(
+                  r'android:enableOnBackInvokedCallback="[^"]*"',
+                  'android:enableOnBackInvokedCallback="false"',
+                  xml
+              )
+          else:
+              xml = xml.replace(
+                  "<application",
+                  '<application\n        android:enableOnBackInvokedCallback="false"',
+                  1
+              )
+
+          if "android.permission.INTERNET" not in xml:
+              xml = xml.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
+                  1
+              )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          print("Patched AndroidManifest.xml successfully")
+          EOF
+          grep -n "enableOnBackInvokedCallback" android/app/src/main/AndroidManifest.xml
+
+      - name: Generate Android adaptive app icons if icon.png exists
+        run: |
+          if [ -f icon.png ]; then
+            python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("icon.png").convert("RGBA")
+          res = "android/app/src/main/res"
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, sz in sizes.items():
+              out_dir = os.path.join(res, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((sz, sz), Image.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+              fg_sz = int(sz * 1.5)
+              fg_canvas = Image.new("RGBA", (fg_sz, fg_sz), (9, 13, 22, 255))
+              pad = (fg_sz - sz) // 2
+              fg_canvas.paste(resized, (pad, pad), resized)
+              fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          anydpi = os.path.join(res, "mipmap-anydpi-v26")
+          os.makedirs(anydpi, exist_ok=True)
+          xml = """<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          """
+          with open(os.path.join(anydpi, "ic_launcher.xml"), "w", encoding="utf-8") as f:
+              f.write(xml)
+          with open(os.path.join(anydpi, "ic_launcher_round.xml"), "w", encoding="utf-8") as f:
+              f.write(xml)
+
+          colors_path = os.path.join(res, "values", "ic_launcher_background.xml")
+          os.makedirs(os.path.dirname(colors_path), exist_ok=True)
+          with open(colors_path, "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#090d16</color>\n</resources>\n')
+          print("Generated adaptive icons")
+          EOF
+          else
+            echo "icon.png not found, skipping icon generation"
+          fi
 
       - name: Build Debug APK
+        working-directory: android
         run: |
-          npx cap sync android
-          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChordSnap-Pro-v2.0.10-APK
+          name: ChordSnap-Pro-v2.1.12-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
