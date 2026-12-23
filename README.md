@@ -1,4 +1,4 @@
-# ChordSnap Pro v2.0.11 — Final GitHub APK Package
+# ChordSnap Pro v2.0.10 — Final GitHub APK Package
 
 ไฟล์ล่าสุดครบทุกการอัปเดต:
 - ไอคอน Liquid Glass (`icon.png`) + หน้าโหลดเข้าแอปเต็มจอ (Splash Screen)

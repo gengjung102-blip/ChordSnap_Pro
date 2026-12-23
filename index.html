@@ -1550,6 +1550,259 @@
       user-select: none;
     }
 
+    /* ==================== P2P SEND / RECEIVE & QR CODE MODAL ==================== */
+    .p2p-modal-box {
+      max-width: 540px;
+      width: 100%;
+      max-height: 92vh;
+      max-height: 92dvh;
+    }
+
+    .p2p-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .p2p-tab-btn {
+      min-height: 38px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .p2p-tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+
+    .p2p-mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .p2p-pick-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .p2p-pick-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .p2p-pick-item.checked {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .p2p-pick-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .p2p-qr-card {
+      background: #0b1220;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .p2p-code-display {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 8px 18px;
+      border-radius: 14px;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .p2p-qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 184px;
+      min-height: 184px;
+    }
+
+    .p2p-qr-box img,
+    .p2p-qr-box canvas {
+      display: block;
+      width: 160px !important;
+      height: 160px !important;
+    }
+
+    .p2p-scanner-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+    }
+
+    .p2p-scanner-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .p2p-scanner-frame {
+      position: absolute;
+      inset: 18%;
+      border: 2.5px dashed #fbbf24;
+      border-radius: 12px;
+      pointer-events: none;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.42);
+    }
+
+    .p2p-code-input {
+      width: 100%;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      min-height: 50px;
+    }
+
+    /* ==================== REDESIGNED BACKUP & TRANSFER HUB MODAL ==================== */
+    .backup-hub-box {
+      max-width: 500px;
+      width: 100%;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #131c2e 0%, #0d1423 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.82);
+    }
+
+    .backup-hub-card {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .backup-hub-card.sky {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(9, 13, 22, 0.82));
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .backup-hub-card.emerald {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.11), rgba(9, 13, 22, 0.82));
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .backup-hub-card.amber {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.11), rgba(9, 13, 22, 0.82));
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .backup-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .backup-ico-tile {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .backup-ico-tile.sky {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+    }
+
+    .backup-ico-tile.emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      color: #6ee7b7;
+    }
+
+    .backup-ico-tile.amber {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      color: #fcd34d;
+    }
+
+    .backup-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+      letter-spacing: 0.2px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .backup-card-btn {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
     .btn-collapse-bar {
       min-height: 30px;
       padding: 3px 10px;
@@ -2312,53 +2565,86 @@
   </div>
 </div>
 
-<!-- ==================== MODAL 5: BACKUP & RESTORE MODAL WITH PROGRESS BAR ==================== -->
+<!-- ==================== MODAL 5: BACKUP, RESTORE & P2P TRANSFER HUB ==================== -->
 <div class="modal-overlay" id="backupModal" data-action="backdrop-close" data-modal="backupModal">
-  <div class="modal-box" style="max-width:520px;">
-    <div class="modal-header">
-      <strong style="font-size:16px;">💾 สำรอง & กู้คืนข้อมูล (.JSON)</strong>
-      <button id="backupModalCloseX" class="btn-secondary" style="min-height:36px; padding:4px 10px;" data-action="close-modal" data-modal="backupModal">✕</button>
-    </div>
-    <div class="modal-body">
-      <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div>
-            <div style="font-weight:800; font-size:14px;">📤 ส่งออกไฟล์สำรอง (Export)</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">รวมเพลง รูปคอร์ด และคิวเพลงทั้งหมดเป็นไฟล์เดียว</div>
-          </div>
-          <button class="btn-emerald" id="modalExportBtn" data-action="export-backup" style="min-height:40px; padding:8px 14px;">
-            ดาวน์โหลด .json
-          </button>
+  <div class="modal-box backup-hub-box">
+    <div class="modal-header" style="padding:14px 16px; background:rgba(15,23,42,0.85); border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+        <span style="color:var(--amber); display:inline-flex;"><svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>
+        <div style="min-width:0;">
+          <strong style="font-size:15.5px; display:block; line-height:1.2;">สำรอง & รับ-ส่งข้อมูล</strong>
+          <span id="backupStatsSummary" style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">กำลังนับข้อมูล...</span>
         </div>
-        <div id="exportStatusNote" style="display:none; margin-top:10px; font-size:12px; color:var(--emerald); font-weight:700;"></div>
+      </div>
+      <button id="backupModalCloseX" class="btn-web-close" data-action="close-modal" data-modal="backupModal" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+
+    <div class="modal-body" style="padding:14px; gap:12px;">
+      <!-- Card 1: P2P Direct Transfer (Code & QR) -->
+      <div class="backup-hub-card sky">
+        <div class="backup-card-top">
+          <div class="backup-ico-tile sky"><svg class="ui-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:800; font-size:14.5px; color:#e0f2fe;">
+              ส่ง / รับคอร์ดข้ามเครื่อง<span class="backup-pill-tag">P2P • QR</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35;">
+              ส่งระหว่าง Android ↔ iPad Safari ด้วยรหัส 6 หลักหรือสแกน QR (ตรวจเพลงซ้ำอัตโนมัติ)
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-batch backup-card-btn" data-action="open-p2p-modal">
+          <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/></svg><span>เปิดส่ง / รับคอร์ดด้วยรหัส & QR</span>
+        </button>
       </div>
 
-      <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div>
-            <div style="font-weight:800; font-size:14px; color:var(--amber);">📥 นำเข้าไฟล์สำรอง (Import)</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">รองรับทั้งไฟล์สำรอง Pro และไฟล์สำรองเวอร์ชันเก่าทั้งหมด</div>
+      <!-- Card 2: Export .JSON -->
+      <div class="backup-hub-card emerald">
+        <div class="backup-card-top">
+          <div class="backup-ico-tile emerald"><svg class="ui-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:800; font-size:14.5px; color:#d1fae5;">ส่งออกไฟล์สำรอง (.json)</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35;">
+              รวมเพลง รูปแผ่นคอร์ด และคิวเล่นสดทั้งหมดเก็บลงโฟลเดอร์ Downloads
+            </div>
           </div>
-          <button class="btn-primary" id="modalSelectJsonBtn" data-action="trigger-import-file" style="min-height:40px; padding:8px 14px;">
-            📂 เลือกไฟล์ .json
-          </button>
         </div>
+        <button class="btn-emerald backup-card-btn" id="modalExportBtn" data-action="export-backup">
+          <svg class="ui-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>ดาวน์โหลดไฟล์ .json</span>
+        </button>
+        <div id="exportStatusNote" style="display:none; font-size:12px; color:var(--emerald); font-weight:700; text-align:center;"></div>
+      </div>
 
-        <div id="importChoiceSection" style="display:none; flex-direction:column; gap:10px; padding-top:10px; border-top:1px solid var(--border);">
-          <div id="importSummaryText" style="font-size:13px; line-height:1.5; color:var(--text-main); background:var(--bg-surface); padding:10px 12px; border-radius:10px; border:1px solid var(--border);"></div>
-          <button class="btn-emerald" id="btnImportMerge" style="width:100%; justify-content:space-between; text-align:left;" data-action="confirm-import" data-mode="merge">
+      <!-- Card 3: Import .JSON -->
+      <div class="backup-hub-card amber">
+        <div class="backup-card-top">
+          <div class="backup-ico-tile amber"><svg class="ui-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:800; font-size:14.5px; color:#fef3c7;">นำเข้าไฟล์สำรอง (.json)</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35;">
+              รองรับทั้งไฟล์สำรองเวอร์ชัน Pro และไฟล์สำรองเวอร์ชันเก่าทั้งหมด
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary backup-card-btn" id="modalSelectJsonBtn" data-action="trigger-import-file">
+          <svg class="ui-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>เลือกไฟล์ .json เพื่อนำเข้า</span>
+        </button>
+
+        <div id="importChoiceSection" style="display:none; flex-direction:column; gap:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
+          <div id="importSummaryText" style="font-size:12.5px; line-height:1.5; color:var(--text-main); background:rgba(15,23,42,0.85); padding:10px 12px; border-radius:10px; border:1px solid var(--border);"></div>
+          <button class="btn-emerald" id="btnImportMerge" style="width:100%; justify-content:space-between; text-align:left; border-radius:12px;" data-action="confirm-import" data-mode="merge">
             <div>
-              <div style="font-weight:800; font-size:14px;">ผสานกับข้อมูลเดิม (Merge)</div>
+              <div style="font-weight:800; font-size:13.5px;">ผสานกับข้อมูลเดิม (Merge)</div>
               <div style="font-size:11px; opacity:0.85; font-weight:600;">อัปเดตรายการซ้ำ และเพิ่มรายการใหม่ต่อท้าย</div>
             </div>
-            <span style="font-size:18px;">➔</span>
+            <span style="font-size:16px;">➔</span>
           </button>
-          <button class="btn-danger" id="btnImportReplace" style="width:100%; justify-content:space-between; text-align:left;" data-action="confirm-import" data-mode="replace">
+          <button class="btn-danger" id="btnImportReplace" style="width:100%; justify-content:space-between; text-align:left; border-radius:12px;" data-action="confirm-import" data-mode="replace">
             <div>
-              <div style="font-weight:800; font-size:14px;">เขียนทับทั้งหมด (Replace)</div>
+              <div style="font-weight:800; font-size:13.5px;">เขียนทับทั้งหมด (Replace)</div>
               <div style="font-size:11px; opacity:0.85; font-weight:600;">ล้างข้อมูลเดิมในเครื่อง แล้วแทนที่ด้วยไฟล์สำรอง</div>
             </div>
-            <span style="font-size:16px;">⚠️</span>
+            <span style="font-size:14px;">⚠️</span>
           </button>
         </div>
 
@@ -2378,11 +2664,10 @@
 
         <div id="importResultBanner" class="import-result-banner"></div>
       </div>
-
-
     </div>
-    <div class="modal-footer">
-      <button id="backupModalCloseBtn" class="btn-secondary" style="margin-left:auto;" data-action="close-modal" data-modal="backupModal">ปิดหน้าต่าง</button>
+
+    <div class="modal-footer" style="padding:10px 14px; background:rgba(15,23,42,0.85); border-top:1px solid rgba(255,255,255,0.08);">
+      <button id="backupModalCloseBtn" class="btn-secondary" style="width:100%; min-height:40px; border-radius:12px;" data-action="close-modal" data-modal="backupModal">ปิดหน้าต่าง</button>
     </div>
   </div>
 </div>
@@ -2525,6 +2810,105 @@
         <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>เปิดรูปต้นฉบับในเบราว์เซอร์</span>
       </button>
       <button type="button" class="btn-secondary" style="width:100%; min-height:40px;" data-action="close-modal" data-modal="imgActionModal">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 10: P2P SEND / RECEIVE CHORDS (CODE & QR) ==================== -->
+<div class="modal-overlay" id="p2pTransferModal" data-action="backdrop-close" data-modal="p2pTransferModal" style="z-index: 70;">
+  <div class="modal-box p2p-modal-box">
+    <div class="modal-header" style="padding:10px 14px;">
+      <strong style="font-size:15px; color:var(--sky); display:inline-flex; align-items:center; gap:6px;"><svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>ส่ง / รับคอร์ดข้ามเครื่อง</span></strong>
+      <button type="button" class="btn-web-close" data-action="close-p2p-modal" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+
+    <div class="p2p-tabs">
+      <button type="button" class="p2p-tab-btn active" id="p2pTabSendBtn" data-action="p2p-switch-tab" data-tab="send">ส่งคอร์ด</button>
+      <button type="button" class="p2p-tab-btn" id="p2pTabRecvBtn" data-action="p2p-switch-tab" data-tab="receive">รับคอร์ด</button>
+    </div>
+
+    <div class="modal-body" style="gap:12px;">
+      <div id="p2pOfflineNotice" style="display:none; font-size:12px; color:#fde68a; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); padding:9px 12px; border-radius:10px;">
+        ต้องเชื่อมต่ออินเทอร์เน็ตชั่วคราวเฉพาะตอนส่ง/รับคอร์ด (Android ↔ iPad Safari)
+      </div>
+
+      <!-- SEND PANE -->
+      <div id="p2pSendPane" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="p2pSendSelectSection" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="p2p-mode-row">
+            <button type="button" class="btn-secondary" id="p2pModeSongsBtn" style="min-height:36px; font-size:12.5px; border-color:var(--sky); color:#bae6fd;" data-action="p2p-set-mode" data-mode="songs">เลือกเพลง</button>
+            <button type="button" class="btn-secondary" id="p2pModeSetlistsBtn" style="min-height:36px; font-size:12.5px;" data-action="p2p-set-mode" data-mode="setlists">เลือกคิวเพลง</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="p2pPickSearch" class="input-box" style="flex:1; min-width:0; min-height:36px; height:36px; font-size:12.5px; padding:0 10px;" placeholder="ค้นหาเพลงหรือคิวที่จะส่ง..." />
+            <button type="button" class="btn-secondary" style="min-height:36px; padding:0 10px; font-size:12px; white-space:nowrap;" data-action="p2p-toggle-select-all">เลือกทั้งหมด</button>
+          </div>
+
+          <div class="p2p-pick-list" id="p2pPickList"></div>
+
+          <button type="button" class="btn-emerald" id="p2pStartSendBtn" style="width:100%; min-height:44px;" data-action="p2p-start-send">
+            <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/></svg><span>สร้างรหัสส่ง & QR Code (0 รายการ)</span>
+          </button>
+        </div>
+
+        <div id="p2pSendActiveSection" style="display:none; flex-direction:column; gap:10px;">
+          <div class="p2p-qr-card">
+            <div style="font-size:12px; color:var(--text-muted);">ให้อีกเครื่อง (Android หรือ Safari iPad) สแกน QR หรือกรอกรหัสนี้</div>
+            <div class="p2p-code-display" id="p2pRoomCodeDisplay">------</div>
+            <div class="p2p-qr-box" id="p2pQrBox"></div>
+            <div id="p2pSendStatusText" style="font-size:13px; font-weight:700; color:var(--sky);">กำลังสร้างห้องเชื่อมต่อ...</div>
+            <div class="progress-track" style="height:10px;">
+              <div class="progress-fill" id="p2pSendProgressFill" style="width:0%;"></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" style="flex:1; min-height:40px;" data-action="p2p-copy-code">คัดลอกรหัส</button>
+            <button type="button" class="btn-danger" style="flex:1; min-height:40px;" data-action="p2p-reset-send">เลือกใหม่ / ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECEIVE PANE -->
+      <div id="p2pRecvPane" style="display:none; flex-direction:column; gap:10px;">
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+          กรอกรหัส 6 หลัก หรือกดสแกน QR Code ระบบจะตรวจเพลงซ้ำอัตโนมัติ (ข้ามเฉพาะเพลงที่ <strong>ชื่อ + ศิลปิน + คีย์ ตรงกันหมด</strong> ถ้าคีย์หรือศิลปินต่างกันจะนำเข้าให้ครับ)
+        </div>
+
+        <input type="tel" inputmode="numeric" maxlength="6" id="p2pJoinCodeInput" class="input-box p2p-code-input" placeholder="000000" />
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-secondary" style="color:var(--sky); min-height:44px; font-size:13px;" data-action="p2p-start-scanner">
+            <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/></svg><span>สแกน QR</span>
+          </button>
+          <button type="button" class="btn-primary" id="p2pJoinBtn" style="min-height:44px; font-size:13px;" data-action="p2p-join-room">
+            เชื่อมต่อรับคอร์ด
+          </button>
+        </div>
+
+        <div id="p2pScannerSection" style="display:none; flex-direction:column; gap:8px; align-items:center;">
+          <div class="p2p-scanner-wrap">
+            <video id="p2pScannerVideo" playsinline muted></video>
+            <div class="p2p-scanner-frame"></div>
+          </div>
+          <button type="button" class="btn-danger" style="min-height:36px; padding:0 16px; font-size:12px;" data-action="p2p-stop-scanner">ปิดกล้องสแกน</button>
+        </div>
+
+        <div id="p2pRecvProgressCard" class="progress-card" style="display:none;">
+          <div class="progress-header">
+            <div class="progress-status-text">
+              <span class="spinner-dot" id="p2pRecvSpinner"></span>
+              <span id="p2pRecvStatusText">กำลังเชื่อมต่อ...</span>
+            </div>
+            <div class="progress-percent" id="p2pRecvPercentText">0%</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="p2pRecvProgressFill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div id="p2pRecvResultBanner" class="import-result-banner"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -4244,6 +4628,10 @@
     if (!isImportingNow) {
       resetBackupModalUI();
     }
+    const statsEl = document.getElementById('backupStatsSummary');
+    if (statsEl) {
+      statsEl.textContent = `ในเครื่อง: ${songs.length} เพลง • ${setlists.length} คิวเล่นสด`;
+    }
     openModal('backupModal');
   }
 
@@ -5209,6 +5597,527 @@
     showToast(`เพิ่มเพลง "${title}" (${key}) เข้าคลังเรียบร้อย!`);
   }
 
+  // ==================== P2P SEND / RECEIVE CHORDS (PEERJS + QR + DUPLICATE CHECK) ====================
+  const PEERJS_CDN = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  const QRCODE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  const JSQR_CDN = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  const P2P_PREFIX = 'chordsnap-pro-v2-';
+  const P2P_CHUNK_SIZE = 32768;
+
+  const p2pLoadedScripts = {};
+  let p2pMode = 'songs'; // 'songs' | 'setlists'
+  let p2pSelectedIds = new Set();
+  let p2pPeer = null;
+  let p2pConn = null;
+  let p2pCurrentCode = '';
+  let p2pScanStream = null;
+  let p2pScanActive = false;
+  let p2pScanRaf = null;
+  let p2pScanCanvas = null;
+
+  function loadExternalScriptOnce(url) {
+    if (p2pLoadedScripts[url]) return p2pLoadedScripts[url];
+    p2pLoadedScripts[url] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => {
+        delete p2pLoadedScripts[url];
+        reject(new Error('load_failed'));
+      };
+      document.head.appendChild(s);
+    });
+    return p2pLoadedScripts[url];
+  }
+
+  function normDupField(val) {
+    return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function normDupKey(val) {
+    const raw = String(val || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!raw || raw === 'ไม่ระบุ') return '';
+    return raw;
+  }
+
+  function findDuplicateSong(incoming, existingList) {
+    const inTitle = normDupField(incoming.title);
+    const inArtist = normDupField(incoming.artist);
+    const inKey = normDupKey(incoming.key);
+    return existingList.find((ex) =>
+      normDupField(ex.title) === inTitle &&
+      normDupField(ex.artist) === inArtist &&
+      normDupKey(ex.key) === inKey
+    ) || null;
+  }
+
+  function destroyP2PConnection() {
+    stopP2PScanner();
+    if (p2pConn) {
+      try { p2pConn.close(); } catch (_) {}
+      p2pConn = null;
+    }
+    if (p2pPeer) {
+      try { p2pPeer.destroy(); } catch (_) {}
+      p2pPeer = null;
+    }
+    p2pCurrentCode = '';
+  }
+
+  function openP2PModal() {
+    p2pSelectedIds.clear();
+    p2pMode = 'songs';
+    document.getElementById('p2pPickSearch').value = '';
+    document.getElementById('p2pJoinCodeInput').value = '';
+    document.getElementById('p2pRecvProgressCard').style.display = 'none';
+    const banner = document.getElementById('p2pRecvResultBanner');
+    banner.className = 'import-result-banner';
+    banner.textContent = '';
+    document.getElementById('p2pOfflineNotice').style.display =
+      (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'block' : 'none';
+    resetP2PSendUI();
+    switchP2PTab('send');
+    renderP2PPickList();
+    openModal('p2pTransferModal');
+  }
+
+  function closeP2PModal() {
+    destroyP2PConnection();
+    closeModal('p2pTransferModal');
+  }
+
+  function switchP2PTab(tab) {
+    const isSend = tab === 'send';
+    document.getElementById('p2pTabSendBtn').classList.toggle('active', isSend);
+    document.getElementById('p2pTabRecvBtn').classList.toggle('active', !isSend);
+    document.getElementById('p2pSendPane').style.display = isSend ? 'flex' : 'none';
+    document.getElementById('p2pRecvPane').style.display = isSend ? 'none' : 'flex';
+    if (isSend) stopP2PScanner();
+  }
+
+  function setP2PMode(mode) {
+    p2pMode = mode;
+    p2pSelectedIds.clear();
+    document.getElementById('p2pModeSongsBtn').style.borderColor = mode === 'songs' ? 'var(--sky)' : 'var(--border)';
+    document.getElementById('p2pModeSongsBtn').style.color = mode === 'songs' ? '#bae6fd' : 'var(--text-main)';
+    document.getElementById('p2pModeSetlistsBtn').style.borderColor = mode === 'setlists' ? 'var(--sky)' : 'var(--border)';
+    document.getElementById('p2pModeSetlistsBtn').style.color = mode === 'setlists' ? '#bae6fd' : 'var(--text-main)';
+    renderP2PPickList();
+  }
+
+  function updateP2PSendCountBtn() {
+    const btn = document.getElementById('p2pStartSendBtn');
+    if (!btn) return;
+    const count = p2pSelectedIds.size;
+    const unit = p2pMode === 'songs' ? 'เพลง' : 'คิว';
+    btn.disabled = count === 0;
+    const span = btn.querySelector('span');
+    if (span) span.textContent = `สร้างรหัสส่ง & QR Code (${count} ${unit})`;
+  }
+
+  function renderP2PPickList() {
+    const listEl = document.getElementById('p2pPickList');
+    const q = (document.getElementById('p2pPickSearch').value || '').trim().toLowerCase();
+    if (!listEl) return;
+
+    const items = p2pMode === 'songs'
+      ? songs.filter((s) => !q || `${s.title} ${s.artist || ''} ${s.key || ''}`.toLowerCase().includes(q))
+      : setlists.filter((sl) => !q || `${sl.name}`.toLowerCase().includes(q));
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12.5px; padding:18px;">ไม่พบรายการ${p2pMode === 'songs' ? 'เพลง' : 'คิว'}ที่จะส่ง</div>`;
+      updateP2PSendCountBtn();
+      return;
+    }
+
+    listEl.innerHTML = items.map((item) => {
+      const checked = p2pSelectedIds.has(item.id);
+      if (p2pMode === 'songs') {
+        const meta = `${item.artist || 'ไม่ระบุศิลปิน'} • Key: ${item.key || 'ไม่ระบุ'} • ${(item.pages || []).length} หน้า`;
+        return `
+          <label class="p2p-pick-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" data-p2p-id="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} />
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(meta)}</div>
+            </div>
+          </label>
+        `;
+      }
+      const validCnt = (item.songIds || []).filter((id) => songs.some((s) => s.id === id)).length;
+      return `
+        <label class="p2p-pick-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" data-p2p-id="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} />
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">${validCnt} เพลงในคิว</div>
+          </div>
+        </label>
+      `;
+    }).join('');
+
+    updateP2PSendCountBtn();
+  }
+
+  function resetP2PSendUI() {
+    destroyP2PConnection();
+    document.getElementById('p2pSendSelectSection').style.display = 'flex';
+    document.getElementById('p2pSendActiveSection').style.display = 'none';
+    document.getElementById('p2pSendProgressFill').style.width = '0%';
+    document.getElementById('p2pQrBox').innerHTML = '';
+    updateP2PSendCountBtn();
+  }
+
+  function buildP2PExportPayload() {
+    const selectedSongsMap = new Map();
+    const selectedSetlists = [];
+
+    if (p2pMode === 'songs') {
+      p2pSelectedIds.forEach((id) => {
+        const s = songs.find((item) => item.id === id);
+        if (s) selectedSongsMap.set(s.id, s);
+      });
+    } else {
+      p2pSelectedIds.forEach((slId) => {
+        const sl = setlists.find((item) => item.id === slId);
+        if (!sl) return;
+        selectedSetlists.push(sl);
+        (sl.songIds || []).forEach((sid) => {
+          const s = songs.find((item) => item.id === sid);
+          if (s) selectedSongsMap.set(s.id, s);
+        });
+      });
+    }
+
+    return {
+      app: 'ChordSnapPro',
+      type: 'p2p_transfer',
+      sentAt: Date.now(),
+      songs: Array.from(selectedSongsMap.values()),
+      playlists: selectedSetlists
+    };
+  }
+
+  async function startP2PSend() {
+    if (p2pSelectedIds.size === 0) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตชั่วคราวก่อนสร้างรหัสส่ง');
+      return;
+    }
+
+    const payload = buildP2PExportPayload();
+    if (payload.songs.length === 0 && payload.playlists.length === 0) {
+      showToast('ไม่พบเพลงในรายการที่เลือก');
+      return;
+    }
+
+    const serialized = JSON.stringify(payload);
+    const totalChunks = Math.ceil(serialized.length / P2P_CHUNK_SIZE);
+
+    destroyP2PConnection();
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    p2pCurrentCode = code;
+
+    document.getElementById('p2pSendSelectSection').style.display = 'none';
+    document.getElementById('p2pSendActiveSection').style.display = 'flex';
+    document.getElementById('p2pRoomCodeDisplay').textContent = code;
+    document.getElementById('p2pSendProgressFill').style.width = '0%';
+    document.getElementById('p2pSendStatusText').textContent = 'กำลังโหลดตัวเชื่อมต่อและสร้าง QR Code...';
+
+    try {
+      await Promise.all([
+        loadExternalScriptOnce(PEERJS_CDN),
+        loadExternalScriptOnce(QRCODE_CDN)
+      ]);
+    } catch (_) {
+      document.getElementById('p2pSendStatusText').textContent = 'โหลดระบบส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต';
+      return;
+    }
+
+    const qrBox = document.getElementById('p2pQrBox');
+    qrBox.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrBox, {
+        text: `CSPRO:${code}`,
+        width: 160,
+        height: 160,
+        colorDark: '#090d16',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    const peerId = `${P2P_PREFIX}${code}`;
+    p2pPeer = new Peer(peerId, { debug: 0 });
+
+    p2pPeer.on('open', () => {
+      document.getElementById('p2pSendStatusText').textContent =
+        `รอเครื่องรับสแกน QR หรือกรอกรหัส (${payload.songs.length} เพลง, ${payload.playlists.length} คิว)`;
+    });
+
+    p2pPeer.on('connection', (conn) => {
+      p2pConn = conn;
+      document.getElementById('p2pSendStatusText').textContent = 'เครื่องรับเชื่อมต่อแล้ว กำลังส่งข้อมูล...';
+
+      conn.on('open', async () => {
+        try {
+          conn.send({ t: 'meta', totalChunks, songCount: payload.songs.length, setlistCount: payload.playlists.length });
+          for (let i = 0; i < totalChunks; i++) {
+            const chunk = serialized.slice(i * P2P_CHUNK_SIZE, (i + 1) * P2P_CHUNK_SIZE);
+            conn.send({ t: 'chunk', idx: i, data: chunk });
+            const pct = Math.round(((i + 1) / totalChunks) * 100);
+            document.getElementById('p2pSendProgressFill').style.width = `${pct}%`;
+            document.getElementById('p2pSendStatusText').textContent = `กำลังส่งข้อมูล... ${pct}%`;
+            if (i % 4 === 0) await new Promise((r) => setTimeout(r, 12));
+          }
+          conn.send({ t: 'done' });
+          document.getElementById('p2pSendStatusText').textContent =
+            `✅ ส่งสำเร็จครบ ${payload.songs.length} เพลง, ${payload.playlists.length} คิว!`;
+          showToast('ส่งคอร์ดให้เครื่องรับเรียบร้อยแล้ว!');
+        } catch (err) {
+          document.getElementById('p2pSendStatusText').textContent = 'เกิดข้อผิดพลาดระหว่างส่งข้อมูล';
+        }
+      });
+    });
+
+    p2pPeer.on('error', (err) => {
+      const msg = err && err.type === 'unavailable-id'
+        ? 'รหัสนี้กำลังถูกใช้งาน กดยกเลิกแล้วสร้างใหม่ได้เลย'
+        : 'เชื่อมต่อเซิร์ฟเวอร์กลางไม่สำเร็จ กรุณาลองใหม่';
+      document.getElementById('p2pSendStatusText').textContent = msg;
+    });
+  }
+
+  function updateP2PRecvProgress(pct, text, done, isError) {
+    const card = document.getElementById('p2pRecvProgressCard');
+    card.style.display = 'flex';
+    document.getElementById('p2pRecvPercentText').textContent = `${Math.round(pct)}%`;
+    document.getElementById('p2pRecvStatusText').textContent = text;
+    const fill = document.getElementById('p2pRecvProgressFill');
+    fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    fill.classList.toggle('error', Boolean(isError));
+    document.getElementById('p2pRecvSpinner').style.display = (done || isError) ? 'none' : 'inline-block';
+  }
+
+  async function importP2PPayloadWithDupCheck(payload) {
+    const incomingSongs = Array.isArray(payload.songs) ? payload.songs : [];
+    const incomingPlaylists = Array.isArray(payload.playlists) ? payload.playlists : [];
+
+    const idMap = new Map();
+    const workingSongs = [...songs];
+    let addedSongs = 0;
+    let addedVariantSongs = 0;
+    let skippedDuplicates = 0;
+
+    for (const rawSong of incomingSongs) {
+      const clean = normalizeSongRecord(rawSong);
+      const exactDup = findDuplicateSong(clean, workingSongs);
+      if (exactDup) {
+        idMap.set(clean.id, exactDup.id);
+        skippedDuplicates++;
+        continue;
+      }
+
+      // Check if same title exists with different key or artist (allowed!)
+      const sameTitleDiffMeta = workingSongs.some((ex) => normDupField(ex.title) === normDupField(clean.title));
+      const newId = workingSongs.some((ex) => ex.id === clean.id)
+        ? `song_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+        : clean.id;
+
+      const oldId = clean.id;
+      clean.id = newId;
+      clean.updatedAt = Date.now();
+      await putStore('songs', clean);
+      workingSongs.push(clean);
+      idMap.set(oldId, newId);
+      addedSongs++;
+      if (sameTitleDiffMeta) addedVariantSongs++;
+    }
+
+    let addedSetlists = 0;
+    for (const rawPl of incomingPlaylists) {
+      if (!rawPl || !rawPl.name) continue;
+      const mappedIds = (Array.isArray(rawPl.songIds) ? rawPl.songIds : [])
+        .map((sid) => idMap.get(sid) || sid)
+        .filter((sid) => workingSongs.some((s) => s.id === sid));
+
+      const plObj = {
+        id: `setlist_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: String(rawPl.name),
+        songIds: mappedIds,
+        updatedAt: Date.now()
+      };
+      await putStore('playlists', plObj);
+      addedSetlists++;
+    }
+
+    await reloadAllData();
+
+    const banner = document.getElementById('p2pRecvResultBanner');
+    banner.className = 'import-result-banner success';
+    const variantNote = addedVariantSongs > 0 ? ` (มีเพลงชื่อซ้ำแต่คีย์/ศิลปินต่างกัน ${addedVariantSongs} เพลง)` : '';
+    banner.innerHTML =
+      `✅ <strong>รับคอร์ดสำเร็จ!</strong><br/>` +
+      `• เพิ่มใหม่: <strong>${addedSongs} เพลง</strong>${variantNote}<br/>` +
+      `• ข้ามเพลงซ้ำ (ชื่อ+ศิลปิน+คีย์ตรงกัน): <strong>${skippedDuplicates} เพลง</strong>` +
+      (addedSetlists > 0 ? `<br/>• นำเข้าคิวเพลง: <strong>${addedSetlists} คิว</strong>` : '');
+    showToast(`รับสำเร็จ: เพิ่ม ${addedSongs} เพลง, ข้ามซ้ำ ${skippedDuplicates} เพลง`);
+  }
+
+  async function joinP2PRoom(rawCode) {
+    stopP2PScanner();
+    const digits = String(rawCode || document.getElementById('p2pJoinCodeInput').value || '').replace(/\D/g, '').slice(0, 6);
+    if (digits.length !== 6) {
+      showToast('กรุณากรอกรหัสตัวเลข 6 หลัก');
+      return;
+    }
+    document.getElementById('p2pJoinCodeInput').value = digits;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตชั่วคราวก่อนรับคอร์ด');
+      return;
+    }
+
+    destroyP2PConnection();
+    const banner = document.getElementById('p2pRecvResultBanner');
+    banner.className = 'import-result-banner';
+    banner.textContent = '';
+    updateP2PRecvProgress(5, 'กำลังเชื่อมต่อห้องส่ง...', false, false);
+
+    try {
+      await loadExternalScriptOnce(PEERJS_CDN);
+    } catch (_) {
+      updateP2PRecvProgress(100, 'โหลดระบบรับไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต', true, true);
+      return;
+    }
+
+    p2pPeer = new Peer(undefined, { debug: 0 });
+    let chunks = [];
+    let totalChunks = 0;
+    let receivedCount = 0;
+
+    p2pPeer.on('open', () => {
+      updateP2PRecvProgress(15, `กำลังเชื่อมต่อไปยังรหัส ${digits}...`, false, false);
+      p2pConn = p2pPeer.connect(`${P2P_PREFIX}${digits}`, { reliable: true });
+
+      p2pConn.on('data', async (msg) => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.t === 'meta') {
+          totalChunks = msg.totalChunks || 1;
+          chunks = new Array(totalChunks);
+          receivedCount = 0;
+          updateP2PRecvProgress(20, `กำลังรับ ${msg.songCount} เพลง...`, false, false);
+        } else if (msg.t === 'chunk') {
+          chunks[msg.idx] = msg.data;
+          receivedCount++;
+          const pct = 20 + (receivedCount / Math.max(1, totalChunks)) * 70;
+          updateP2PRecvProgress(pct, `กำลังดาวน์โหลดข้อมูล (${receivedCount}/${totalChunks})...`, false, false);
+        } else if (msg.t === 'done') {
+          try {
+            updateP2PRecvProgress(95, 'กำลังตรวจสอบเพลงซ้ำและบันทึกเข้าคลัง...', false, false);
+            const fullJson = chunks.join('');
+            const payload = JSON.parse(fullJson);
+            await importP2PPayloadWithDupCheck(payload);
+            updateP2PRecvProgress(100, 'รับข้อมูลเสร็จสมบูรณ์ 100%', true, false);
+            destroyP2PConnection();
+          } catch (err) {
+            updateP2PRecvProgress(100, 'ข้อมูลที่รับเสียหาย กรุณาลองส่งใหม่อีกครั้ง', true, true);
+          }
+        }
+      });
+
+      p2pConn.on('error', () => {
+        updateP2PRecvProgress(100, 'การเชื่อมต่อหลุด กรุณาลองใหม่อีกครั้ง', true, true);
+      });
+    });
+
+    p2pPeer.on('error', () => {
+      updateP2PRecvProgress(100, 'ไม่พบห้องรหัสนี้ หรืออีกเครื่องปิดหน้าส่งไปแล้ว', true, true);
+    });
+  }
+
+  function extractCodeFromQrText(raw) {
+    const s = String(raw || '').trim();
+    const m = s.match(/CSPRO:(\d{6})/);
+    if (m) return m[1];
+    const d = s.match(/^\d{6}$/);
+    return d ? d[0] : '';
+  }
+
+  async function startP2PScanner() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('อุปกรณ์นี้ไม่รองรับเปิดกล้องสแกน QR กรุณากรอกรหัส 6 หลักแทน');
+      return;
+    }
+
+    document.getElementById('p2pScannerSection').style.display = 'flex';
+    try {
+      p2pScanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      });
+      const video = document.getElementById('p2pScannerVideo');
+      video.srcObject = p2pScanStream;
+      await video.play();
+      p2pScanActive = true;
+
+      const useNativeDetector = typeof BarcodeDetector !== 'undefined';
+      const detector = useNativeDetector ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+      if (!useNativeDetector) {
+        try { await loadExternalScriptOnce(JSQR_CDN); } catch (_) {}
+      }
+      if (!p2pScanCanvas) p2pScanCanvas = document.createElement('canvas');
+
+      const scanLoop = async () => {
+        if (!p2pScanActive) return;
+        if (video.readyState >= 2) {
+          try {
+            let foundText = '';
+            if (detector) {
+              const codes = await detector.detect(video);
+              if (codes && codes.length > 0) foundText = codes[0].rawValue || '';
+            } else if (typeof jsQR !== 'undefined') {
+              const vw = video.videoWidth || 320;
+              const vh = video.videoHeight || 320;
+              p2pScanCanvas.width = vw;
+              p2pScanCanvas.height = vh;
+              const ctx = p2pScanCanvas.getContext('2d');
+              ctx.drawImage(video, 0, 0, vw, vh);
+              const imgData = ctx.getImageData(0, 0, vw, vh);
+              const qr = jsQR(imgData.data, vw, vh);
+              if (qr && qr.data) foundText = qr.data;
+            }
+            const code = extractCodeFromQrText(foundText);
+            if (code) {
+              showToast(`สแกนพบรหัส ${code} แล้ว!`);
+              joinP2PRoom(code);
+              return;
+            }
+          } catch (_) {}
+        }
+        p2pScanRaf = requestAnimationFrame(scanLoop);
+      };
+      p2pScanRaf = requestAnimationFrame(scanLoop);
+    } catch (_) {
+      stopP2PScanner();
+      showToast('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์กล้องหรือกรอกรหัส 6 หลัก');
+    }
+  }
+
+  function stopP2PScanner() {
+    p2pScanActive = false;
+    if (p2pScanRaf) {
+      cancelAnimationFrame(p2pScanRaf);
+      p2pScanRaf = null;
+    }
+    if (p2pScanStream) {
+      p2pScanStream.getTracks().forEach((t) => t.stop());
+      p2pScanStream = null;
+    }
+    const sec = document.getElementById('p2pScannerSection');
+    if (sec) sec.style.display = 'none';
+  }
+
   // ==================== CENTRALIZED EVENT DELEGATION ====================
   document.addEventListener('click', async (e) => {
     const target = e.target.closest('[data-action]');
@@ -5271,6 +6180,47 @@
     } else if (action === 'dismiss-protocol-banner') {
       const banner = document.getElementById('protocolBanner');
       if (banner) banner.classList.remove('visible');
+    } else if (action === 'open-p2p-modal') {
+      closeModal('backupModal');
+      openP2PModal();
+    } else if (action === 'close-p2p-modal') {
+      closeP2PModal();
+    } else if (action === 'p2p-switch-tab') {
+      switchP2PTab(target.dataset.tab);
+    } else if (action === 'p2p-set-mode') {
+      setP2PMode(target.dataset.mode);
+    } else if (action === 'p2p-toggle-select-all') {
+      const q = (document.getElementById('p2pPickSearch').value || '').trim().toLowerCase();
+      const visible = p2pMode === 'songs'
+        ? songs.filter((s) => !q || `${s.title} ${s.artist || ''} ${s.key || ''}`.toLowerCase().includes(q))
+        : setlists.filter((sl) => !q || `${sl.name}`.toLowerCase().includes(q));
+      const allSelected = visible.length > 0 && visible.every((item) => p2pSelectedIds.has(item.id));
+      visible.forEach((item) => {
+        if (allSelected) p2pSelectedIds.delete(item.id);
+        else p2pSelectedIds.add(item.id);
+      });
+      renderP2PPickList();
+    } else if (action === 'p2p-start-send') {
+      await startP2PSend();
+    } else if (action === 'p2p-reset-send') {
+      resetP2PSendUI();
+    } else if (action === 'p2p-copy-code') {
+      if (p2pCurrentCode) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(p2pCurrentCode);
+          }
+          showToast(`คัดลอกรหัส ${p2pCurrentCode} แล้ว`);
+        } catch (_) {
+          showToast(`รหัสของคุณคือ ${p2pCurrentCode}`);
+        }
+      }
+    } else if (action === 'p2p-start-scanner') {
+      await startP2PScanner();
+    } else if (action === 'p2p-stop-scanner') {
+      stopP2PScanner();
+    } else if (action === 'p2p-join-room') {
+      await joinP2PRoom();
     } else if (action === 'open-backup-modal') {
       openBackupModal();
     } else if (action === 'trigger-import-file') {
@@ -5558,6 +6508,22 @@
     searchDebounceTimer = setTimeout(renderSongsGrid, 80);
   });
 
+  document.getElementById('p2pPickSearch').addEventListener('input', renderP2PPickList);
+  document.getElementById('p2pPickList').addEventListener('change', (e) => {
+    const cb = e.target;
+    if (!cb || !cb.dataset || !cb.dataset.p2pId) return;
+    if (cb.checked) p2pSelectedIds.add(cb.dataset.p2pId);
+    else p2pSelectedIds.delete(cb.dataset.p2pId);
+    const label = cb.closest('.p2p-pick-item');
+    if (label) label.classList.toggle('checked', cb.checked);
+    updateP2PSendCountBtn();
+  });
+  document.getElementById('p2pJoinCodeInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      joinP2PRoom();
+    }
+  });
   document.getElementById('keyFilter').addEventListener('change', renderSongsGrid);
   document.getElementById('sortOrderSelect').addEventListener('change', renderSongsGrid);
 
