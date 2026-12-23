@@ -3670,17 +3670,27 @@
           resolve('');
           return;
         }
+        // Preserve original file byte-for-byte when already crisp and <= 4 MB (zero JPEG blur on chord text!)
+        const isPng = (file && file.type === 'image/png') || /^data:image\/png/i.test(rawDataUrl);
+        const isWebp = (file && file.type === 'image/webp') || /^data:image\/webp/i.test(rawDataUrl);
+        if (file && file.size && file.size <= 4 * 1024 * 1024 && (isPng || isWebp || file.type === 'image/jpeg')) {
+          resolve(rawDataUrl);
+          return;
+        }
         const img = new Image();
         img.onload = () => {
           try {
-            const maxDim = 1440;
+            const maxDim = 4096;
             let w = img.width || 1000;
             let h = img.height || 1000;
-            if (w > maxDim || h > maxDim) {
-              const scale = Math.min(maxDim / w, maxDim / h);
-              w = Math.max(1, Math.round(w * scale));
-              h = Math.max(1, Math.round(h * scale));
+            // If image already fits within 4096px, keep original lossless data URL untouched
+            if (w <= maxDim && h <= maxDim) {
+              resolve(rawDataUrl);
+              return;
             }
+            const scale = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
@@ -3689,10 +3699,13 @@
               resolve(rawDataUrl);
               return;
             }
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/jpeg', 0.86);
-            if (compressed && compressed.startsWith('data:image/') && compressed.length > 64) {
-              resolve(compressed);
+            const outMime = isPng ? 'image/png' : 'image/jpeg';
+            const outData = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.97);
+            if (outData && outData.startsWith('data:image/') && outData.length > 64) {
+              resolve(outData);
             } else {
               resolve(rawDataUrl);
             }
@@ -5602,7 +5615,33 @@
   const QRCODE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   const JSQR_CDN = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
   const P2P_PREFIX = 'chordsnap-pro-v2-';
-  const P2P_CHUNK_SIZE = 32768;
+  const P2P_CHUNK_SIZE = 16384;
+  const P2P_PEER_CONFIG = {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turns:openrelay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ],
+      iceCandidatePoolSize: 6
+    }
+  };
 
   const p2pLoadedScripts = {};
   let p2pMode = 'songs'; // 'songs' | 'setlists'
@@ -5849,7 +5888,7 @@
     }
 
     const peerId = `${P2P_PREFIX}${code}`;
-    p2pPeer = new Peer(peerId, { debug: 0 });
+    p2pPeer = new Peer(peerId, P2P_PEER_CONFIG);
 
     p2pPeer.on('open', () => {
       document.getElementById('p2pSendStatusText').textContent =
@@ -5864,12 +5903,17 @@
         try {
           conn.send({ t: 'meta', totalChunks, songCount: payload.songs.length, setlistCount: payload.playlists.length });
           for (let i = 0; i < totalChunks; i++) {
+            // Backpressure guard for iPad Safari WebKit DataChannel
+            const dc = conn.dataChannel;
+            if (dc && typeof dc.bufferedAmount === 'number' && dc.bufferedAmount > 512000) {
+              await new Promise((r) => setTimeout(r, 40));
+            }
             const chunk = serialized.slice(i * P2P_CHUNK_SIZE, (i + 1) * P2P_CHUNK_SIZE);
             conn.send({ t: 'chunk', idx: i, data: chunk });
             const pct = Math.round(((i + 1) / totalChunks) * 100);
             document.getElementById('p2pSendProgressFill').style.width = `${pct}%`;
             document.getElementById('p2pSendStatusText').textContent = `กำลังส่งข้อมูล... ${pct}%`;
-            if (i % 4 === 0) await new Promise((r) => setTimeout(r, 12));
+            if (i % 3 === 0) await new Promise((r) => setTimeout(r, 10));
           }
           conn.send({ t: 'done' });
           document.getElementById('p2pSendStatusText').textContent =
@@ -5991,17 +6035,39 @@
       return;
     }
 
-    p2pPeer = new Peer(undefined, { debug: 0 });
+    p2pPeer = new Peer(undefined, P2P_PEER_CONFIG);
     let chunks = [];
     let totalChunks = 0;
     let receivedCount = 0;
+    let gotAnyData = false;
+
+    const connectTimer = setTimeout(() => {
+      if (!gotAnyData && p2pPeer) {
+        updateP2PRecvProgress(
+          100,
+          'เชื่อมต่อช้าเกินไป แนะนำให้ต่อ Wi-Fi/Hotspot เดียวกันแล้วลองใหม่ครับ',
+          true,
+          true
+        );
+        destroyP2PConnection();
+      }
+    }, 18000);
 
     p2pPeer.on('open', () => {
       updateP2PRecvProgress(15, `กำลังเชื่อมต่อไปยังรหัส ${digits}...`, false, false);
-      p2pConn = p2pPeer.connect(`${P2P_PREFIX}${digits}`, { reliable: true });
+      p2pConn = p2pPeer.connect(`${P2P_PREFIX}${digits}`, {
+        reliable: true,
+        serialization: 'json'
+      });
+
+      p2pConn.on('open', () => {
+        updateP2PRecvProgress(18, 'เชื่อมต่อสำเร็จ กำลังรอเริ่มส่งข้อมูล...', false, false);
+      });
 
       p2pConn.on('data', async (msg) => {
         if (!msg || typeof msg !== 'object') return;
+        gotAnyData = true;
+        clearTimeout(connectTimer);
         if (msg.t === 'meta') {
           totalChunks = msg.totalChunks || 1;
           chunks = new Array(totalChunks);
@@ -6026,13 +6092,26 @@
         }
       });
 
-      p2pConn.on('error', () => {
-        updateP2PRecvProgress(100, 'การเชื่อมต่อหลุด กรุณาลองใหม่อีกครั้ง', true, true);
+      p2pConn.on('error', (err) => {
+        clearTimeout(connectTimer);
+        const detail = (err && err.type) ? ` (${err.type})` : '';
+        updateP2PRecvProgress(100, `การเชื่อมต่อหลุด${detail} — ลองต่อ Wi-Fi/Hotspot เดียวกัน`, true, true);
+      });
+
+      p2pConn.on('close', () => {
+        clearTimeout(connectTimer);
+        if (!gotAnyData) {
+          updateP2PRecvProgress(100, 'ไม่สามารถเจาะเครือข่ายได้ แนะนำให้ต่อ Wi-Fi/Hotspot เดียวกัน', true, true);
+        }
       });
     });
 
-    p2pPeer.on('error', () => {
-      updateP2PRecvProgress(100, 'ไม่พบห้องรหัสนี้ หรืออีกเครื่องปิดหน้าส่งไปแล้ว', true, true);
+    p2pPeer.on('error', (err) => {
+      clearTimeout(connectTimer);
+      const msg = (err && err.type === 'peer-unavailable')
+        ? 'ไม่พบห้องรหัสนี้ หรืออีกเครื่องปิดหน้าส่งไปแล้ว'
+        : 'เชื่อมต่อเซิร์ฟเวอร์กลางไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+      updateP2PRecvProgress(100, msg, true, true);
     });
   }
 
