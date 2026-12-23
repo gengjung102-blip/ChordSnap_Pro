@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ChordSnap Pro" />
   <meta name="format-detection" content="telephone=no" />
-<title>ChordSnap Pro v2.1.11 — คลังคอร์ด & คิวเล่นสดออฟไลน์</title>
+<title>ChordSnap Pro v2.1.12 — คลังคอร์ด & คิวเล่นสดออฟไลน์</title>
   <style>
     :root {
       --bg-base: #090d16;
@@ -7258,14 +7258,29 @@
     try { window.history.go(-2); } catch (_) {}
   }
 
+  // Expose back handler immediately so native Android can call it even before DOMContentLoaded
+  window.ChordSnapHandleBack = handleHardwareBack;
+  let androidBackInitialized = false;
+
   function setupAndroidBackHandler() {
+    if (androidBackInitialized) return;
+    androidBackInitialized = true;
+    window.ChordSnapHandleBack = handleHardwareBack;
+    pushBackGuardState();
     pushBackGuardState();
     window.addEventListener('popstate', () => {
       if (allowAppExit) return;
       handleHardwareBack();
       pushBackGuardState();
     });
-    window.ChordSnapHandleBack = handleHardwareBack;
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
+        window.Capacitor.Plugins.App.addListener('backButton', () => {
+          if (allowAppExit) return;
+          handleHardwareBack();
+        });
+      }
+    } catch (_) {}
   }
 
   // ==================== BOOTSTRAP APP ====================
