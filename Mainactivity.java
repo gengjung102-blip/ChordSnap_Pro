@@ -12,6 +12,8 @@ import android.util.Base64;
 import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -32,6 +34,7 @@ public class MainActivity extends BridgeActivity {
     private WebView appWebView;
     private long lastBackHandledAt = 0L;
     private AlertDialog fallbackExitDialog;
+    private OnBackInvokedCallback predictiveBackCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,12 +78,31 @@ public class MainActivity extends BridgeActivity {
             return false;
         });
 
+        // Android 12 and below + fallback callback
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 dispatchBackToWeb();
             }
         });
+
+        // Android 13 / 14 / 15 / 16+ Predictive Back (edge-swipe gesture navigation)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            predictiveBackCallback = this::dispatchBackToWeb;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                    predictiveBackCallback
+            );
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && predictiveBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(predictiveBackCallback);
+            predictiveBackCallback = null;
+        }
+        super.onDestroy();
     }
 
     @Override
