@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ChordSnap Pro" />
   <meta name="format-detection" content="telephone=no" />
-<title>ChordSnap Pro v2.1.10 — คลังคอร์ด & คิวเล่นสดออฟไลน์</title>
+<title>ChordSnap Pro v2.1.11 — คลังคอร์ด & คิวเล่นสดออฟไลน์</title>
   <style>
     :root {
       --bg-base: #090d16;
@@ -2348,6 +2348,92 @@
         min-height: 40px !important;
       }
     }
+
+    /* ==================== EXIT APP CONFIRM MODAL (v2.1.11) ==================== */
+    #exitConfirmModal {
+      background: rgba(4, 7, 15, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 120;
+    }
+
+    .exit-confirm-box {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 24px;
+      padding: 26px 22px 20px;
+      background: linear-gradient(180deg, #162033 0%, #0d1423 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 158, 11, 0.12) inset;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      animation: exitModalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes exitModalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .exit-confirm-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(239, 68, 68, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fbbf24;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);
+      margin-bottom: 2px;
+    }
+
+    .exit-confirm-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+
+    .exit-confirm-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .exit-confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .exit-btn-cancel {
+      min-height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .exit-btn-confirm {
+      min-height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -3092,6 +3178,25 @@
   </div>
   <div class="stage-queue-list" id="stageQueueListContainer"></div>
 </aside>
+
+<!-- ==================== EXIT APP CONFIRMATION MODAL (v2.1.11) ==================== -->
+<div class="modal-overlay" id="exitConfirmModal" data-action="backdrop-close" data-modal="exitConfirmModal" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
+  <div class="exit-confirm-box">
+    <div class="exit-confirm-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </div>
+    <h2 class="exit-confirm-title" id="exitConfirmTitle">ออกจาก ChordSnap Pro?</h2>
+    <p class="exit-confirm-sub">ข้อมูลคอร์ดเพลงและคิวเล่นสดทั้งหมดถูกบันทึกไว้ในเครื่องเรียบร้อยแล้ว</p>
+    <div class="exit-confirm-actions">
+      <button type="button" class="exit-btn-cancel" data-action="close-modal" data-modal="exitConfirmModal">อยู่ต่อ</button>
+      <button type="button" class="exit-btn-confirm" data-action="confirm-exit-app">ออกจากแอป</button>
+    </div>
+  </div>
+</div>
 
 <!-- Toast Container -->
 <div class="toast-wrap" id="toastWrap"></div>
@@ -6742,6 +6847,8 @@
         stageIndex++;
         loadStageSong(stageQueue[stageIndex]);
       }
+    } else if (action === 'confirm-exit-app') {
+      confirmExitApp();
     } else if (action === 'export-backup') {
       await exportBackup();
     } else if (action === 'confirm-import') {
@@ -7056,11 +7163,117 @@
     });
   }
 
+  // ==================== ANDROID BACK-BUTTON & EXIT CONFIRM STACK (v2.1.11) ====================
+  let allowAppExit = false;
+
+  function pushBackGuardState() {
+    try {
+      if (!allowAppExit) {
+        window.history.pushState({ chordsnapBackGuard: true }, '');
+      }
+    } catch (_) {}
+  }
+
+  function handleHardwareBack() {
+    // 1. If exit modal is open, cancel exit and stay in app
+    const exitModal = document.getElementById('exitConfirmModal');
+    if (exitModal && exitModal.classList.contains('open')) {
+      closeModal('exitConfirmModal');
+      return true;
+    }
+
+    // 2. Close Stage Queue Drawer or Stage Note Drawer first
+    const queueDrawer = document.getElementById('stageQueueDrawer');
+    if (queueDrawer && queueDrawer.classList.contains('open')) {
+      closeStageQueueDrawer();
+      return true;
+    }
+    const noteDrawer = document.getElementById('stageNoteDrawer');
+    if (noteDrawer && noteDrawer.classList.contains('visible')) {
+      noteDrawer.classList.remove('visible');
+      return true;
+    }
+
+    // 3. Close any open modal in LIFO visual priority order
+    const modalOrder = [
+      'imgActionModal',
+      'batchPreviewModal',
+      'p2pTransferModal',
+      'confirmDeleteModal',
+      'pickerModal',
+      'setlistModal',
+      'backupModal',
+      'songModal',
+      'batchModal',
+      'webSearchModal'
+    ];
+    for (const mid of modalOrder) {
+      const mEl = document.getElementById(mid);
+      if (mEl && mEl.classList.contains('open')) {
+        if (mid === 'backupModal' && isImportingNow) return true;
+        if (mid === 'p2pTransferModal') {
+          closeP2PModal();
+        } else {
+          closeModal(mid);
+        }
+        return true;
+      }
+    }
+
+    // 4. Exit Stage Mode back to previous screen (Library or Setlists)
+    const stageEl = document.getElementById('stageOverlay');
+    if (stageEl && stageEl.classList.contains('open')) {
+      exitStageMode();
+      return true;
+    }
+
+    // 5. Return from Setlists tab back to Home (Library) tab
+    const setlistsView = document.getElementById('view-setlists');
+    if (setlistsView && setlistsView.classList.contains('active')) {
+      switchTab('library');
+      return true;
+    }
+
+    // 6. Already on Home screen -> show Exit App Confirmation Modal
+    openModal('exitConfirmModal');
+    return true;
+  }
+
+  function confirmExitApp() {
+    allowAppExit = true;
+    closeModal('exitConfirmModal');
+    try {
+      if (window.ChordSnapNative && typeof window.ChordSnapNative.exitApp === 'function') {
+        window.ChordSnapNative.exitApp();
+        return;
+      }
+    } catch (_) {}
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
+        window.Capacitor.Plugins.App.exitApp();
+        return;
+      }
+    } catch (_) {}
+    try { window.close(); } catch (_) {}
+    try { window.history.go(-2); } catch (_) {}
+  }
+
+  function setupAndroidBackHandler() {
+    pushBackGuardState();
+    window.addEventListener('popstate', () => {
+      if (allowAppExit) return;
+      handleHardwareBack();
+      pushBackGuardState();
+    });
+    window.ChordSnapHandleBack = handleHardwareBack;
+  }
+
   // ==================== BOOTSTRAP APP ====================
   window.addEventListener('DOMContentLoaded', async () => {
     populateSelects();
     setupStageGestures();
     setupUndoSwipe();
+    setupAndroidBackHandler();
     setupGlobalImageLongPress();
     await openDatabase();
     await reloadAllData();
